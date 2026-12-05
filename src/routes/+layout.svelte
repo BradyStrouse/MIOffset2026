@@ -12,6 +12,7 @@
 	import { APP_VERSION } from "$lib/version.js";
 
 	import { dev } from "$app/environment";
+	import { page } from "$app/state";
 	import { injectAnalytics } from "@vercel/analytics/sveltekit";
 
 	injectAnalytics({ mode: dev ? "development" : "production" });
@@ -19,18 +20,27 @@
 	let { children } = $props();
 </script>
 
+<svelte:head>
+	<title>Michigan OFFSet: Odor From Feedlots Setback Estimation Tool</title>
+</svelte:head>
+
 <div class="app">
+	<a class="skip-link" href="#main">Skip to main content</a>
+
 	<!-- Header -->
 	<header class="app-header">
 		<div class="header-content">
-			<h1 class="logo"> Michigan Offset Odor Plume Model - DRAFT</h1>
+			<!-- Every other page has its own h1, so this is only the heading on Home -->
+			<svelte:element this={page.url.pathname === "/" ? "h1" : "div"} class="logo">
+				Michigan Offset Odor Plume Model - DRAFT
+			</svelte:element>
 			<p class="tagline">In-progress web application. Results may be inaccurate and not to be used for decision making.</p>
 		</div>
 		<Navigation />
 	</header>
 
 	<!-- Main Content -->
-	<main class="app-main">
+	<main id="main" class="app-main" tabindex="-1">
 		{@render children()}
 	</main>
 
@@ -49,7 +59,7 @@
 	/* Global Styles */
 	:root {
 		--color-spartan-green: #18453b;
-		--color-kelly-green: #4caf50;
+		--color-kelly-green: #2e7d32; /* dark enough for text on white (WCAG AA) */
 		--color-spartan-white: #ffffff;
 	}
 
@@ -64,6 +74,53 @@
 
 	:global(*) {
 		box-sizing: border-box;
+	}
+
+	/* Accessibility */
+	:global(:focus-visible) {
+		outline: 2px solid var(--color-kelly-green);
+		outline-offset: 2px;
+	}
+
+	.app-header :global(:focus-visible),
+	.app-footer :global(:focus-visible) {
+		outline-color: white;
+	}
+
+	main:focus {
+		outline: none; /* only focused by the skip link */
+	}
+
+	.skip-link {
+		position: absolute;
+		top: -4rem;
+		left: 1rem;
+		z-index: 2000;
+		padding: 0.5rem 1rem;
+		background: white;
+		color: var(--color-spartan-green);
+	}
+
+	.skip-link:focus {
+		top: 0.5rem;
+	}
+
+	/* Read by screen readers, not shown */
+	:global(.visually-hidden) {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		:global(*) {
+			animation-duration: 0.01ms !important;
+			animation-iteration-count: 1 !important;
+			transition-duration: 0.01ms !important;
+		}
 	}
 
 	/* Layout */
@@ -127,14 +184,13 @@
 	}
 
 	.app-footer a {
-		color: #3498db;
-		text-decoration: none;
+		color: #9ad0f5;
+		text-decoration: underline;
 		transition: color 0.3s ease;
 	}
 
 	.app-footer a:hover {
-		color: #2980b9;
-		text-decoration: underline;
+		color: white;
 	}
 
 	/* Responsive */
@@ -149,6 +205,9 @@
 
 		.app-header {
 			padding: 1.5rem 1rem;
+			flex-direction: column;
+			align-items: flex-start;
+			gap: 1rem;
 		}
 
 		.app-main {
@@ -160,6 +219,7 @@
 		}
 	}
 	@media print {
+		.skip-link,
 		.app-header {
 			display: none;
 		}

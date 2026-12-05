@@ -71,7 +71,7 @@
 
 	.doc :global(a) {
 		color: var(--color-kelly-green);
-		text-decoration: none;
+		text-decoration: underline;
 		transition: color 0.2s ease;
 	}
 

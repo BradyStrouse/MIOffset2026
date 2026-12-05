@@ -153,6 +153,10 @@
 		if (!interactive) return;
 
 		L.control.layers(baseLayers, null, { position: "topleft" }).addTo(map);
+		// Leaflet leaves this icon-only toggle without a name
+		mapContainer
+			.querySelector(".leaflet-control-layers-toggle")
+			?.setAttribute("aria-label", "Choose basemap");
 		map.on("baselayerchange", (e) => {
 			// Leaflet already swapped the layer; just record the choice so it persists
 			// across pages. The $effect below no-ops because the layer is on the map.
@@ -253,7 +257,15 @@
 	}
 
 	function handleKeydown(e) {
-		if (e.key === "Escape" && appState.placing) appState.placing = false;
+		if (!appState.placing) return;
+		if (e.key === "Escape") appState.placing = false;
+
+		// Keyboard placement: drop at the map center while the map has focus.
+		if (e.key === "Enter" && !e.repeat && e.target === mapContainer) {
+			const { lat, lng } = map.getCenter();
+			placeBuilding(lat, lng);
+			appState.placing = false;
+		}
 	}
 
 	// --- GEOJSON Layer (Odor Footprint) ---
@@ -288,11 +300,16 @@
 			),
 			draggable: interactive,
 			autoPan: true,
+			alt: building.name || "Unnamed building",
 		}).addTo(map);
 
 		marker.on("click", (e) => {
 			L.DomEvent.stopPropagation(e); // don't let the map's click deselect it again
 			selectBuilding(building.id);
+		});
+
+		marker.on("keypress", (e) => {
+			if (e.originalEvent.key === "Enter") selectBuilding(building.id);
 		});
 
 		// dragend only, for two reasons: updating on every `drag` frame would
@@ -403,6 +420,10 @@
 				if (current.lat !== building.lat || current.lng !== building.lng)
 					marker.setLatLng([building.lat, building.lng]);
 			}
+
+			// Screen reader name; set on both so it survives setIcon below.
+			marker.options.alt = building.name || "Unnamed building";
+			marker.getElement().alt = marker.options.alt;
 
 			// setIcon replaces the marker's DOM element, so only call it when the
 			// icon actually changes - otherwise every unrelated edit would rebuild
@@ -516,10 +537,12 @@
 
 <!-- Map Container -->
 <div class="map-wrapper">
-	<!-- svelte-ignore a11y_no_static_element_interactions -- drop target for the building palette; keyboard users place via the palette's click-to-arm mode -->
+	<!-- svelte-ignore a11y_no_noninteractive_element_interactions -- drop target for the building palette; keyboard users place via the palette's click-to-arm mode -->
 	<div
 		bind:this={mapContainer}
 		class="map"
+		role="region"
+		aria-label="Site map"
 		class:blurred={appState.location.searching}
 		class:placing={appState.placing}
 		ondragover={handleDragOver}
@@ -537,7 +560,12 @@
 		<!-- Building Palette -->
 		{#if interactive}
 			<div class="overlay overlay-bottom" bind:this={paletteOverlay}>
-				<BuildingPalette onPlaceRequest={() => selectBuilding(null)} />
+				<BuildingPalette
+					onPlaceRequest={() => {
+						selectBuilding(null);
+						mapContainer.focus({ preventScroll: true });
+					}}
+				/>
 			</div>
 
 			<!-- Recenter -->
@@ -720,7 +748,7 @@
 
 	.recenter:disabled {
 		border-color: #ccc;
-		color: #999;
+		color: #666;
 		cursor: not-allowed;
 	}
 
@@ -747,6 +775,10 @@
 
 	.map :global(.centroid-marker) {
 		filter: drop-shadow(0 1px 2px rgba(255, 255, 255, 0.9));
+	}
+
+	.map :global(.leaflet-bar a.leaflet-disabled) {
+		color: #666;
 	}
 
 	.map :global(.tooltip-coords) {

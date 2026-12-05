@@ -13,7 +13,8 @@
 		options = [],
 		value = $bindable([]),
 		placeholder = "Select all that apply",
-		ariaLabel,
+		label,
+		describedBy,
 		disabled = false,
 	} = $props();
 
@@ -82,19 +83,20 @@
 		{id}
 		class="trigger"
 		class:placeholder={selected.length === 0}
-		aria-haspopup="listbox"
 		aria-expanded={open}
-		aria-label={ariaLabel}
+		aria-describedby={describedBy}
 		{disabled}
 		onmousedown={handleTriggerMousedown}
 		onkeydown={handleTriggerKeydown}
-		title={selected.map((o) => o.text).join(", ")}
+		title={selected.length > 1
+			? selected.map((o) => o.text).join(", ")
+			: undefined}
 	>
 		<option>{summary}</option>
 	</select>
 
 	{#if open}
-		<div class="panel" role="listbox" aria-multiselectable="true">
+		<div class="panel" role="group" aria-label={label}>
 			{#each options as option (option.value)}
 				{@const checked = value?.includes(option.value)}
 				<label class="option" class:dimmed={option.dimmed}>
@@ -141,19 +143,19 @@
 
 	.trigger:focus-visible,
 	.trigger[aria-expanded="true"] {
-		outline: none;
-		border-color: #4caf50;
+		border-color: var(--color-kelly-green);
 		box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.12);
 	}
 
 	.trigger:disabled {
+		opacity: 1; /* browsers fade disabled selects below readable contrast */
 		background-color: #f5f5f5;
-		color: #999;
+		color: #666;
 		cursor: not-allowed;
 	}
 
 	.trigger.placeholder {
-		color: #777;
+		color: #666;
 	}
 
 	/* Panel */
@@ -189,7 +191,7 @@
 
 	/* dimmed options can't be ticked */
 	.option.dimmed {
-		color: #aaa;
+		color: #666;
 		cursor: not-allowed;
 	}
 
@@ -199,7 +201,7 @@
 
 	.option input {
 		margin-top: 0.2rem;
-		accent-color: #4caf50;
+		accent-color: var(--color-kelly-green);
 	}
 
 	.clear {

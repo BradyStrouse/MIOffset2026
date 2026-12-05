@@ -7,7 +7,7 @@
 	typing and caret position behave normally.
 -->
 <script>
-	let { value = $bindable(), placeholder, id, ariaLabel } = $props();
+	let { value = $bindable(), placeholder, id, describedBy } = $props();
 
 	// Thousands separators, capped at 2 decimal places.
 	function formatDisplay(v) {
@@ -52,7 +52,7 @@
 	onfocus={handleFocus}
 	onblur={handleBlur}
 	{placeholder}
-	aria-label={ariaLabel}
+	aria-describedby={describedBy}
 />
 
 <style>
@@ -71,8 +71,7 @@
 	}
 
 	input:focus {
-		outline: none;
-		border-color: #4caf50;
+		border-color: var(--color-kelly-green);
 		box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
 	}
 </style>

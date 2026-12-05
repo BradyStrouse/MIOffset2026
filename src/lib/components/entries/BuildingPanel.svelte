@@ -163,7 +163,7 @@
 			/>
 
 			<!-- Position can be dragged on the map, or typed in directly here -->
-			<div class="coords" aria-label="Building position">
+			<div class="coords" role="group" aria-label="Building position">
 				<span class="coord">
 					<label class="coord-label" for="building-lat">Lat</label>
 					<input
@@ -208,17 +208,20 @@
 				<button
 					class="tab"
 					class:active={selected.formType === "animal"}
+					aria-pressed={selected.formType === "animal"}
 					onclick={() => setBuildingType(selected.id, "animal")}>Animal</button
 				>
 				<button
 					class="tab"
 					class:active={selected.formType === "storage"}
+					aria-pressed={selected.formType === "storage"}
 					onclick={() => setBuildingType(selected.id, "storage")}
 					>Storage</button
 				>
 				<button
 					class="tab"
 					class:active={selected.formType === "manual"}
+					aria-pressed={selected.formType === "manual"}
 					onclick={() => setBuildingType(selected.id, "manual")}>Manual</button
 				>
 			</div>
@@ -301,7 +304,7 @@
 
 	.empty-note {
 		font-size: 0.82rem;
-		color: #888;
+		color: #666;
 		border-left: 3px solid var(--color-kelly-green);
 		padding-left: 0.6rem;
 	}
@@ -344,7 +347,7 @@
 
 	/* Header */
 	.panel-header {
-		border-bottom: 2px solid #4caf50;
+		border-bottom: 2px solid var(--color-kelly-green);
 		padding-bottom: 0.5rem;
 		display: flex;
 		flex-direction: column;
@@ -376,8 +379,7 @@
 	}
 
 	.name-input:focus {
-		outline: none;
-		border-color: #4caf50;
+		border-color: var(--color-kelly-green);
 		box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
 	}
 
@@ -392,7 +394,7 @@
 	}
 
 	.coord-label {
-		color: #888;
+		color: #666;
 		margin-right: 0.25rem;
 	}
 
@@ -417,8 +419,7 @@
 	}
 
 	.coord-input:focus {
-		outline: none;
-		border-color: #4caf50;
+		border-color: var(--color-kelly-green);
 		background: white;
 		box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
 	}
@@ -431,7 +432,7 @@
 	}
 
 	.coord-hint {
-		color: #aaa;
+		color: #666;
 		font-style: italic;
 	}
 
@@ -479,8 +480,8 @@
 
 	.tab:hover,
 	.tab.active {
-		color: #4caf50;
-		border-bottom-color: #4caf50;
+		color: var(--color-kelly-green);
+		border-bottom-color: var(--color-kelly-green);
 	}
 
 	.subtitle {
@@ -516,7 +517,7 @@
 	.calc-item dt {
 		font-size: 0.72rem;
 		font-weight: 600;
-		color: #888;
+		color: #666;
 		letter-spacing: 0.3px;
 	}
 
@@ -558,17 +559,17 @@
 	}
 
 	.btn-primary:hover {
-		background-color: #008934;
+		background-color: #1b5e20;
 		box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
 	}
 
 	.btn-secondary {
-		background-color: #95a5a6;
+		background-color: #5f6b6d;
 		color: white;
 	}
 
 	.btn-secondary:hover {
-		background-color: #7f8c8d;
+		background-color: #4a5556;
 	}
 
 	.site-total {

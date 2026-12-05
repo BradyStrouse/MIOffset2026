@@ -5,7 +5,7 @@
 	before it can compute, so the wait is long enough to need an indicator.
 	Presentation only - no props, no state.
 -->
-<div class="spinner-wrapper">
+<div class="spinner-wrapper" role="status" aria-label="Loading">
 	<div class="spinner"></div>
 </div>
 

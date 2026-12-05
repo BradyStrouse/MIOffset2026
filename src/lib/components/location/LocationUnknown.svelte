@@ -20,8 +20,8 @@
 </script>
 
 {#if visible}
-	<div class="error-wrapper">
-		<button class="hide-error" onclick={handleClose}><b>X</b></button>
+	<div class="error-wrapper" role="alert">
+		<button class="hide-error" aria-label="Dismiss" onclick={handleClose}><b>X</b></button>
 		<span class="error-message">Address is invalid. Try again</span>
 	</div>
 {/if}
@@ -55,7 +55,7 @@
 		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 	}
 	.hide-error {
-		color: #c00;
+		color: #a00000;
 		cursor: pointer;
 		border: none;
 		background-color: rgba(255, 255, 255, 0);

@@ -28,14 +28,16 @@
 {#if rows().length}
 	<div class="footprint-table-wrapper">
 		<h3>Odor Footprint</h3>
-		<div class="table-scroll">
-			<table>
+		<!-- Focusable so keyboard users can scroll it -->
+		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+		<div class="table-scroll" role="region" aria-label="Odor footprint table" tabindex="0">
+			<table aria-label="Odor footprint">
 				<thead>
 					<tr>
-						<th>Direction</th>
-						<th>5% Frequency (mi)</th>
-						<th>3% Frequency (mi)</th>
-						<th>1.5% Frequency (mi)</th>
+						<th scope="col">Direction</th>
+						<th scope="col">5% Frequency (mi)</th>
+						<th scope="col">3% Frequency (mi)</th>
+						<th scope="col">1.5% Frequency (mi)</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -66,7 +68,7 @@
 		margin: 0 0 0.75rem 0;
 		color: #2c3e50;
 		font-size: 1.1rem;
-		border-bottom: 2px solid #4caf50;
+		border-bottom: 2px solid var(--color-kelly-green);
 		padding-bottom: 0.5rem;
 	}
 

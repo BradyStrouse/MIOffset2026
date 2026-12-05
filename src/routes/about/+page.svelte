@@ -17,6 +17,10 @@
 	usePermalink({ run: false });
 </script>
 
+<svelte:head>
+	<title>About - Michigan OFFSet</title>
+</svelte:head>
+
 <div class="about-container">
 	<div class="beta-notice">
 		<Doc source={notice} />

@@ -93,7 +93,7 @@
 	<div class="address-wrapper">
 		<Address {handleSubmit} />
 		<div class="form-actions">
-			<label class="spacer" for="spacing">&nbsp;</label>
+			<span class="spacer" aria-hidden="true">&nbsp;</span>
 			<button type="submit" class="btn btn-primary" onclick={handleSubmit}
 				>Search</button
 			>
@@ -105,7 +105,7 @@
 			<ManualCoords />
 		</div>
 		<div class="form-actions">
-			<label class="spacer" for="spacing">&nbsp;</label>
+			<span class="spacer" aria-hidden="true">&nbsp;</span>
 			<div class="button-row">
 				<button type="reset" class="btn btn-secondary" onclick={handleReset}
 					>Reset</button
@@ -175,27 +175,27 @@
 	}
 
 	.btn-primary:hover {
-		background-color: #008934;
+		background-color: #1b5e20;
 		box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
 		transform: scaleX(1.03);
 	}
 
 	.btn-primary:active {
-		background-color: #008934;
+		background-color: #1b5e20;
 		transform: translateY(1px);
 	}
 
 	.btn-secondary {
-		background-color: #95a5a6;
+		background-color: #5f6b6d;
 		color: white;
 	}
 
 	.btn-secondary:hover {
-		background-color: #7f8c8d;
+		background-color: #4a5556;
 		transform: scaleX(1.03);
 	}
 
 	.btn-secondary:active {
-		background-color: #6c7a7b;
+		background-color: #4a5556;
 	}
 </style>

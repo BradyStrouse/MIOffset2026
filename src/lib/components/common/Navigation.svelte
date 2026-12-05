@@ -9,19 +9,22 @@
 	import { page } from "$app/state";
 </script>
 
-<div class="nav-content">
-	<a href="/" class="nav-link" class:active={page.url.pathname === "/"}>
+<nav class="nav-content" aria-label="Main">
+	<a href="/" class="nav-link" class:active={page.url.pathname === "/"}
+		aria-current={page.url.pathname === "/" ? "page" : undefined}>
 		Home
 	</a>
 	<a
 		href="/save"
 		class="nav-link"
-		class:active={page.url.pathname === "/save"}>Save</a
+		class:active={page.url.pathname === "/save"}
+		aria-current={page.url.pathname === "/save" ? "page" : undefined}>Save</a
 	>
 	<a
 		href="/help"
 		class="nav-link"
 		class:active={page.url.pathname === "/help"}
+		aria-current={page.url.pathname === "/help" ? "page" : undefined}
 	>
 		Help
 	</a>
@@ -29,16 +32,18 @@
 		href="/about"
 		class="nav-link"
 		class:active={page.url.pathname === "/about"}
+		aria-current={page.url.pathname === "/about" ? "page" : undefined}
 	>
 		About
 	</a>
-</div>
+</nav>
 
 <style>
 	/* Nav Links */
 	.nav-content {
 		display: flex;
-		gap: 2rem;
+		flex-wrap: wrap;
+		gap: 0.5rem 2rem;
 		align-items: center;
 	}
 
@@ -53,12 +58,12 @@
 	}
 
 	.nav-link:hover {
-		color: var(--color-kelly-green);
+		color: #a5d6a7;
 	}
 
 	/* Active State */
 	.nav-link.active {
-		color: var(--color-kelly-green);
-		border-bottom-color: var(--color-kelly-green);
+		color: #a5d6a7;
+		border-bottom-color: #a5d6a7;
 	}
 </style>

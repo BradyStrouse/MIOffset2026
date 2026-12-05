@@ -55,9 +55,10 @@
 		<span>{appState.placing ? "Click the map" : "Add building"}</span>
 	</button>
 
-	<p class="hint">
+	<p class="hint" aria-live="polite">
 		{#if appState.placing}
-			Click a spot to drop it, or press Esc to cancel.
+			Click a spot to drop it, or pan with the arrow keys and press Enter to drop
+			it at the map center. Esc cancels.
 		{:else if buildings.length === 0}
 			Drag onto the map to place your first structure.
 		{:else}

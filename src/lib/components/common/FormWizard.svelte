@@ -31,6 +31,7 @@
 
 <div class="fields">
 	{#each steps as step}
+		{@const helpId = step.helpText ? `${step.key}-help` : undefined}
 		<div class="field">
 			<label for={step.key}>
 				{step.label.replace(":", "")}
@@ -44,7 +45,7 @@
 					bind:value={formState[step.key]}
 					disabled={step.disabled ? step.disabled(formState) : false}
 					required={step.required}
-					aria-label={step.label}
+					aria-describedby={helpId}
 				>
 					<option value=""
 						>{step.placeholder ||
@@ -60,7 +61,8 @@
 					options={step.options}
 					bind:value={formState[step.key]}
 					placeholder={step.placeholder}
-					ariaLabel={step.label}
+					label={step.label.replace(":", "")}
+					describedBy={helpId}
 					disabled={step.disabled ? step.disabled(formState) : false}
 				/>
 			{:else if step.type === "number"}
@@ -68,11 +70,11 @@
 					id={step.key}
 					bind:value={formState[step.key]}
 					placeholder={step.placeholder}
-					ariaLabel={step.label}
+					describedBy={helpId}
 				/>
 			{/if}
 			{#if step.helpText}
-				<p class="help-text">{step.helpText}</p>
+				<p class="help-text" id={helpId}>{step.helpText}</p>
 			{/if}
 		</div>
 	{/each}
@@ -104,7 +106,7 @@
 
 	.help-text {
 		margin: 0;
-		color: #888;
+		color: #666;
 		font-size: 0.82rem;
 		line-height: 1.4;
 	}
@@ -126,14 +128,14 @@
 	}
 
 	select:focus {
-		outline: none;
-		border-color: #4caf50;
+		border-color: var(--color-kelly-green);
 		box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.12);
 	}
 
 	select:disabled {
+		opacity: 1; /* browsers fade disabled selects below readable contrast */
 		background-color: #f5f5f5;
-		color: #999;
+		color: #666;
 		cursor: not-allowed;
 	}
 </style>

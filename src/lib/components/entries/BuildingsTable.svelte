@@ -89,23 +89,25 @@
 	</div>
 
 	<!-- Data Table -->
-	<div class="table-wrapper">
-		<table>
+	<!-- Focusable so keyboard users can scroll it sideways -->
+	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+	<div class="table-wrapper" role="region" aria-label="Buildings table" tabindex="0">
+		<table aria-label="Buildings">
 			<thead>
 				<tr>
-					<th>#</th>
-					<th>Name</th>
-					<th>Odor Source</th>
-					<th>Type</th>
-					<th>Housing or Storage Type</th>
-					<th class="numeric">Latitude</th>
-					<th class="numeric">Longitude</th>
-					<th class="numeric">Area (sq ft)</th>
-					<th class="numeric">Odor Emission Number</th>
-					<th>Odor Control Tech</th>
-					<th class="numeric">Odor Control Factor</th>
-					<th class="numeric">Odor Emission Factor</th>
-					{#if interactive}<th></th>{/if}
+					<th scope="col">#</th>
+					<th scope="col">Name</th>
+					<th scope="col">Odor Source</th>
+					<th scope="col">Type</th>
+					<th scope="col">Housing or Storage Type</th>
+					<th scope="col" class="numeric">Latitude</th>
+					<th scope="col" class="numeric">Longitude</th>
+					<th scope="col" class="numeric">Area (sq ft)</th>
+					<th scope="col" class="numeric">Odor Emission Number</th>
+					<th scope="col">Odor Control Tech</th>
+					<th scope="col" class="numeric">Odor Control Factor</th>
+					<th scope="col" class="numeric">Odor Emission Factor</th>
+					{#if interactive}<th scope="col"><span class="visually-hidden">Remove</span></th>{/if}
 				</tr>
 			</thead>
 			<tbody class:non-interactive={!interactive}>
@@ -116,7 +118,16 @@
 						class:selected={interactive && building.id === appState.selectedId}
 					>
 						<td class="entry-num">{i + 1}</td>
-						<td class="name-cell">{building.name || "Unnamed building"}</td>
+						<td class="name-cell">
+							{#if interactive}
+								<!-- Keyboard equivalent of clicking the row; the click bubbles to it -->
+								<button type="button" class="name-btn"
+									>{building.name || "Unnamed building"}</button
+								>
+							{:else}
+								{building.name || "Unnamed building"}
+							{/if}
+						</td>
 						<td>{odorSource(building)}</td>
 						<td>{productionType(building)}</td>
 						<td>{structureType(building)}</td>
@@ -190,7 +201,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		border-bottom: 2px solid #4caf50;
+		border-bottom: 2px solid var(--color-kelly-green);
 		padding-bottom: 0.75rem;
 		margin-bottom: 1rem;
 		gap: 1rem;
@@ -217,6 +228,7 @@
 
 	/* Table */
 	.table-wrapper {
+		position: relative; /* keeps the hidden header text inside the scroll area */
 		overflow-x: auto;
 	}
 
@@ -251,6 +263,16 @@
 		color: #2c3e50;
 	}
 
+	.name-btn {
+		padding: 0;
+		border: none;
+		background: none;
+		font: inherit;
+		color: inherit;
+		text-align: left;
+		cursor: pointer;
+	}
+
 	/* techLabel joins with "\n" - render each technology on its own line */
 	.tech-cell {
 		white-space: pre-line;
@@ -272,7 +294,7 @@
 	}
 
 	.empty-row td {
-		color: #888;
+		color: #666;
 		font-style: italic;
 		text-align: center;
 		padding: 1.25rem 0.75rem;
@@ -280,7 +302,7 @@
 
 	/* Totals Row */
 	.total-row td {
-		border-top: 2px solid #4caf50;
+		border-top: 2px solid var(--color-kelly-green);
 		background-color: #f5f5f5;
 		border-bottom: none;
 		font-weight: 600;
@@ -309,7 +331,7 @@
 	.remove-btn {
 		background: none;
 		border: 1px solid transparent;
-		color: #aaa;
+		color: #666;
 		font-size: 1.1rem;
 		line-height: 1;
 		cursor: pointer;
@@ -319,7 +341,7 @@
 	}
 
 	.remove-btn:hover {
-		color: #e74c3c;
+		color: #c0392b;
 		background: #fdf0ee;
 		border-color: #e74c3c;
 	}
@@ -327,7 +349,7 @@
 	/* Numeric Cells */
 	.entry-num {
 		font-weight: 700;
-		color: #4caf50;
+		color: var(--color-kelly-green);
 		text-align: center;
 	}
 

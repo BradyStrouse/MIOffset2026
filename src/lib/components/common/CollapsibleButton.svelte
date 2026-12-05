@@ -13,7 +13,13 @@
 </script>
 
 <div class="box">
-	<button class="btn" onclick={() => (open = !open)}>{open ? "-" : "+"}</button>
+	<button
+		class="btn"
+		onclick={() => (open = !open)}
+		aria-expanded={open}
+		aria-label={open ? "Hide location controls" : "Show location controls"}
+		>{open ? "-" : "+"}</button
+	>
 	{#if open}
 		<div class="content" transition:slide>
 			{@render children()}

@@ -10,6 +10,10 @@
 	let { form } = $props();
 </script>
 
+<svelte:head>
+	<title>Access Passphrase - Michigan OFFSet</title>
+</svelte:head>
+
 <div class="gate-wrapper">
 	<div class="gate-card">
 		<div class="gate-header">
@@ -30,10 +34,11 @@
 					type="password"
 					placeholder="Enter passphrase"
 					autocomplete="off"
+					aria-describedby={form?.incorrect ? "passphrase-error" : undefined}
 				/>
 
 				{#if form?.incorrect}
-					<p class="error">Incorrect passphrase. Please try again</p>
+					<p class="error" id="passphrase-error" role="alert">Incorrect passphrase. Please try again</p>
 				{/if}
 
 				<button type="submit">Enter</button>
@@ -128,7 +133,6 @@
 	}
 
 	input:focus {
-		outline: none;
 		border-color: #18453b;
 		box-shadow: 0 0 0 2px rgba(24, 69, 59, 0.2);
 	}
@@ -166,12 +170,12 @@
 	.gate-footer p {
 		margin: 0;
 		font-size: 0.8rem;
-		color: #777;
+		color: #666;
 	}
 
 	.gate-footer a {
 		color: #18453b;
-		text-decoration: none;
+		text-decoration: underline;
 	}
 
 	.gate-footer a:hover {
