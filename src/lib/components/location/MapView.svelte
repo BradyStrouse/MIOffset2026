@@ -579,6 +579,13 @@
 			<LoadingIcon />
 		</div>
 	{/if}
+
+	{#if appState.windError}
+		<div class="wind-error" role="alert">
+			<span>{appState.windError}</span>
+			<button type="button" onclick={() => getAndRun()}>Retry</button>
+		</div>
+	{/if}
 </div>
 
 <style>
@@ -620,6 +627,37 @@
 		left: 50%;
 		transform: translate(-50%, -50%);
 		z-index: 1001;
+	}
+
+	.wind-error {
+		position: absolute;
+		top: 1rem;
+		left: 50%;
+		transform: translateX(-50%);
+		z-index: 1001;
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		max-width: calc(100% - 2rem);
+		padding: 0.5rem 0.75rem;
+		background: #fef2f2;
+		border: 1px solid #ef4444;
+		border-radius: 8px;
+		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+		color: #991b1b;
+		font-size: 0.9rem;
+	}
+
+	.wind-error button {
+		flex-shrink: 0;
+		padding: 0.25rem 0.6rem;
+		background: white;
+		border: 1px solid #ef4444;
+		border-radius: 6px;
+		color: #991b1b;
+		font-family: inherit;
+		font-weight: 600;
+		cursor: pointer;
 	}
 
 	/* Overlays */

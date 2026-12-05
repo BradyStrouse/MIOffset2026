@@ -23,7 +23,6 @@ let windData = $state<WindDataRecord | null>(null);
 let flattenedByDataset = $derived(
 	windData ? WindData.flattenAll(windData) : null,
 );
-let errorMsg = $state("");
 
 // ── GeoJSON builder (written by copoilet, trust with caution) ────────────
 
@@ -91,6 +90,8 @@ function buildGeoJSONData(
 // ── wind data cache ───────────────────────────────────────────────────────
 
 const WIND_CACHE_SIZE = 10;
+// On bad wifi a fetch can otherwise hang for minutes before the browser gives up.
+const WIND_TIMEOUT_MS = 30_000;
 const windCache = new Map<string, WindDataRecord>();
 const windCacheOrder: string[] = [];
 
@@ -113,37 +114,35 @@ function updateGridCoords(lat: number, lon: number) {
  *
  * Results are cached by grid coordinates (up to WIND_CACHE_SIZE entries) so
  * that navigating back to a previously visited location avoids a redundant
- * network round-trip.  On error, sets errorMsg and leaves windData null so
- * the caller can bail out cleanly.
+ * network round-trip.
+ *
+ * Returns "" on success, or a user-facing error message (leaving windData
+ * null).
  */
-async function fetchWindData() {
-	errorMsg = "";
+async function fetchWindData(): Promise<string> {
 	windData = null;
 
 	const x = gridX;
 	const y = gridY;
 
-	if (x === null || x < 0 || x > 276) {
-		errorMsg = "Grid X must be an integer between 0 and 276.";
-		return;
-	}
-	if (y === null || y < 0 || y > 348) {
-		errorMsg = "Grid Y must be an integer between 0 and 348.";
-		return;
+	if (x === null || x < 0 || x > 276 || y === null || y < 0 || y > 348) {
+		return "This location is outside the area covered by wind data.";
 	}
 
 	const cacheKey = `${x},${y}`;
 	if (windCache.has(cacheKey)) {
 		windData = windCache.get(cacheKey)!;
-		return;
+		return "";
 	}
 
 	try {
-		const res = await fetch(`/api/wind?x=${x}&y=${y}`);
+		const res = await fetch(`/api/wind?x=${x}&y=${y}`, {
+			signal: AbortSignal.timeout(WIND_TIMEOUT_MS),
+		});
 		const body = await res.json();
 		if (!res.ok) {
-			errorMsg = body.error ?? `Server error ${res.status}`;
-			return;
+			console.error("Wind data request failed:", body.error ?? res.status);
+			return "Couldn't load wind data. Check your connection and try again.";
 		}
 		windData = body as WindDataRecord;
 
@@ -152,9 +151,12 @@ async function fetchWindData() {
 		if (windCacheOrder.length > WIND_CACHE_SIZE) {
 			windCache.delete(windCacheOrder.shift()!);
 		}
+		return "";
 	} catch (err) {
-		errorMsg =
-			err instanceof Error ? err.message : "Unknown error fetching data.";
+		console.error("Wind data request failed:", err);
+		return err instanceof DOMException && err.name === "TimeoutError"
+			? "Wind data took too long to load. Check your connection and try again."
+			: "Couldn't load wind data. Check your connection and try again.";
 	}
 }
 
@@ -185,6 +187,18 @@ function runModelDeferred(E: number): Promise<ModelOutput | null> {
 
 // ── public API ────────────────────────────────────────────────────────────
 
+// True while getAndRun() is working. Further calls return straight away and
+// leave the change to that run, which re-checks the site before it finishes.
+let running = false;
+
+/** Whether the site's source point or total emission differs from these. */
+function siteChangedSince(centroid: { lat: number; lng: number }, E: number) {
+	const now = site.centroid;
+	return (
+		site.totalOEF !== E || now?.lat !== centroid.lat || now?.lng !== centroid.lng
+	);
+}
+
 /**
  * Main entry point for running the odor footprint model.
  *
@@ -199,36 +213,55 @@ function runModelDeferred(E: number): Promise<ModelOutput | null> {
  *
  * Returns immediately if the map is already up to date, if no buildings are
  * placed, or if total emission is zero (nothing to model).
+ *
+ * Only one run happens at a time. On a slow connection the user may keep
+ * editing while wind data loads, so before marking the map up to date the run
+ * checks the site still matches what it modelled; if not it goes round again
+ * with the current values. That pass is usually instant, since the wind data
+ * for the grid cell is cached by then.
  */
 export async function getAndRun() {
-	if (appState.mapIsUpToDate) return;
+	if (appState.mapIsUpToDate || running) return;
+	running = true;
 	appState.mapLoading = true;
+	appState.windError = "";
 
 	try {
-		const centroid = site.centroid;
-		if (!centroid) return;
+		while (true) {
+			const centroid = site.centroid;
+			if (!centroid) return;
 
-		const E = site.totalOEF;
-		if (E <= 0) return;
+			const E = site.totalOEF;
+			if (E <= 0) return;
 
-		updateGridCoords(centroid.lat, centroid.lng);
-		await fetchWindData();
-		if (errorMsg) return;
+			updateGridCoords(centroid.lat, centroid.lng);
+			const error = await fetchWindData();
+			if (error) {
+				appState.windError = error;
+				return;
+			}
 
-		const result = await runModelDeferred(E);
-		if (!result) return;
+			const result = await runModelDeferred(E);
+			if (!result) return;
 
-		appState.geoJSONData = buildGeoJSONData(
-			result,
-			centroid.lat,
-			centroid.lng,
-			E,
-		);
-		// tick() lets geoJSONData propagate before mapIsUpToDate = true triggers
-		// the MapView effect that calls showGeoJSONLayer().
-		await tick();
-		appState.mapIsUpToDate = true;
+			appState.geoJSONData = buildGeoJSONData(
+				result,
+				centroid.lat,
+				centroid.lng,
+				E,
+			);
+			// tick() lets geoJSONData propagate before mapIsUpToDate = true triggers
+			// the MapView effect that calls showGeoJSONLayer().
+			await tick();
+
+			// Edited while we were working: these results are already stale.
+			if (siteChangedSince(centroid, E)) continue;
+
+			appState.mapIsUpToDate = true;
+			return;
+		}
 	} finally {
+		running = false;
 		appState.mapLoading = false;
 	}
 }

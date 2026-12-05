@@ -27,6 +27,8 @@ export const appState = $state({
 	geoJSONData: {},
 	mapIsUpToDate: false,
 	mapLoading: false,
+	// User-facing message when the last model run couldn't load wind data; "" when fine.
+	windError: "",
 	// Shared across pages so the basemap picked on the map page carries into the report.
 	basemap: DEFAULT_BASEMAP,
 });
